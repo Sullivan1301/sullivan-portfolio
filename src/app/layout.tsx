@@ -162,14 +162,6 @@ export default function RootLayout({
           Aller au contenu principal
         </a>
 
-        {process.env.NODE_ENV === 'production' && (
-          <Script
-            id="orchids-browser-logs"
-            src="https://slelguoygbfzlpylpxfs.supabase.co/storage/v1/object/public/scripts/orchids-browser-logs.js"
-            strategy="afterInteractive"
-            data-orchids-project-id="044d08b0-bb2e-4cce-8df0-9942a10a7310"
-          />
-        )}
         <Script
           id="metricool-tracker"
           strategy="afterInteractive"
