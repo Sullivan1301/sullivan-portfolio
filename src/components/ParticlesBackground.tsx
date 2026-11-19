@@ -13,18 +13,37 @@ interface Particle {
     type: "star" | "cube" | "circle";
     rotation: number;
     rotationSpeed: number;
-    color: "red" | "teal";
+    color: "red" | "neutral";
     pulsePhase: number;
     attracted: boolean;
 }
 
-const RED = { r: 230, g: 57, b: 70 };
-const TEAL = { r: 20, g: 100, b: 120 };
+/** Replis si les tokens ne sont pas lisibles (rendu serveur, test). */
+const FALLBACK_RED = "230, 57, 70";
+const FALLBACK_NEUTRAL = "108, 117, 125";
+
+/** "#e63946" -> "230, 57, 70", pour pouvoir y appliquer une opacite. */
+function hexToRgb(value: string, fallback: string): string {
+    const match = /^#?([0-9a-f]{6})$/i.exec(value.trim());
+    if (!match) return fallback;
+    const n = parseInt(match[1], 16);
+    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+
+/** Les deux couleurs viennent des tokens CSS : elles suivent donc le theme. */
+function readPalette() {
+    const style = getComputedStyle(document.documentElement);
+    return {
+        red: hexToRgb(style.getPropertyValue("--highlight"), FALLBACK_RED),
+        neutral: hexToRgb(style.getPropertyValue("--muted-foreground"), FALLBACK_NEUTRAL),
+    };
+}
 
 export default function ParticlesBackground() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const particlesRef = useRef<Particle[]>([]);
     const mouseRef = useRef({ x: -1000, y: -1000, clicking: false });
+    const paletteRef = useRef({ red: FALLBACK_RED, neutral: FALLBACK_NEUTRAL });
     const { scrollY } = useScroll();
     const scrollProgress = useTransform(scrollY, [0, 3000], [0, 1]);
 
@@ -34,13 +53,13 @@ export default function ParticlesBackground() {
 
         const burstCount = 8;
         const types: Particle["type"][] = ["star", "cube", "circle"];
-        const colors: Particle["color"][] = ["red", "teal"];
+        const colors: Particle["color"][] = ["red", "neutral"];
 
         for (let i = 0; i < burstCount; i++) {
             const angle = (Math.PI * 2 * i) / burstCount;
             particlesRef.current.push({
                 x: e.clientX,
-                y: e.clientY + window.scrollY,
+                y: e.clientY,
                 size: Math.random() * 6 + 4,
                 speedX: Math.cos(angle) * (2 + Math.random() * 2),
                 speedY: Math.sin(angle) * (2 + Math.random() * 2),
@@ -62,10 +81,33 @@ export default function ParticlesBackground() {
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
+        // Le canvas est en position fixed : il ne couvre jamais que le
+        // viewport. Le dimensionner au-dela gaspillait 80 % du rendu et
+        // ecrasait le dessin verticalement d'un facteur cinq.
+        let viewWidth = window.innerWidth;
+        let viewHeight = window.innerHeight;
+
         const resizeCanvas = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight * 5;
+            // Couche purement decorative a 60 % d'opacite : 1,5 suffit, et
+            // c'est deux fois moins de pixels qu'un DPR 2 sur un ecran retina.
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            viewWidth = window.innerWidth;
+            viewHeight = window.innerHeight;
+            canvas.width = Math.round(viewWidth * dpr);
+            canvas.height = Math.round(viewHeight * dpr);
+            // Changer la taille remet la transformation a zero : on la
+            // repose pour dessiner en pixels CSS partout ailleurs.
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         };
+
+        paletteRef.current = readPalette();
+        const themeObserver = new MutationObserver(() => {
+            paletteRef.current = readPalette();
+        });
+        themeObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["class"],
+        });
 
         resizeCanvas();
         window.addEventListener("resize", resizeCanvas);
@@ -76,10 +118,10 @@ export default function ParticlesBackground() {
 
         for (let i = 0; i < particleCount; i++) {
             const types: Particle["type"][] = ["star", "cube", "circle"];
-            const colors: Particle["color"][] = ["red", "teal"];
+            const colors: Particle["color"][] = ["red", "neutral"];
             particlesRef.current.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
+                x: Math.random() * viewWidth,
+                y: Math.random() * viewHeight,
                 size: Math.random() * 4 + 2,
                 speedX: (Math.random() - 0.5) * 0.5,
                 speedY: (Math.random() - 0.5) * 0.3,
@@ -93,12 +135,12 @@ export default function ParticlesBackground() {
             });
         }
 
-        const getColor = (color: "red" | "teal", opacity: number) => {
-            const c = color === "red" ? RED : TEAL;
-            return `rgba(${c.r}, ${c.g}, ${c.b}, ${opacity})`;
+        const getColor = (color: Particle["color"], opacity: number) => {
+            const palette = paletteRef.current;
+            return `rgba(${color === "red" ? palette.red : palette.neutral}, ${opacity})`;
         };
 
-        const drawStar = (x: number, y: number, size: number, rotation: number, opacity: number, color: "red" | "teal") => {
+        const drawStar = (x: number, y: number, size: number, rotation: number, opacity: number, color: Particle["color"]) => {
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(rotation);
@@ -118,7 +160,7 @@ export default function ParticlesBackground() {
             ctx.restore();
         };
 
-        const drawCube = (x: number, y: number, size: number, rotation: number, opacity: number, color: "red" | "teal") => {
+        const drawCube = (x: number, y: number, size: number, rotation: number, opacity: number, color: Particle["color"]) => {
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(rotation);
@@ -157,7 +199,7 @@ export default function ParticlesBackground() {
             ctx.restore();
         };
 
-        const drawCircle = (x: number, y: number, size: number, opacity: number, color: "red" | "teal") => {
+        const drawCircle = (x: number, y: number, size: number, opacity: number, color: Particle["color"]) => {
             ctx.beginPath();
             ctx.arc(x, y, size / 2, 0, Math.PI * 2);
             ctx.fillStyle = getColor(color, opacity);
@@ -175,7 +217,7 @@ export default function ParticlesBackground() {
         });
 
         const animate = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, viewWidth, viewHeight);
             time += 0.02;
 
             const toRemove: number[] = [];
@@ -190,13 +232,13 @@ export default function ParticlesBackground() {
 
                 const pulse = Math.sin(time + particle.pulsePhase) * 0.3 + 1;
 
-                if (particle.x < 0) particle.x = canvas.width;
-                if (particle.x > canvas.width) particle.x = 0;
-                if (particle.y < 0) particle.y = canvas.height;
-                if (particle.y > canvas.height) particle.y = 0;
+                if (particle.x < 0) particle.x = viewWidth;
+                if (particle.x > viewWidth) particle.x = 0;
+                if (particle.y < 0) particle.y = viewHeight;
+                if (particle.y > viewHeight) particle.y = 0;
 
                 const dx = mouseRef.current.x - particle.x;
-                const dy = (mouseRef.current.y + window.scrollY) - particle.y;
+                const dy = mouseRef.current.y - particle.y;
                 const dist = Math.sqrt(dx * dx + dy * dy);
 
                 if (dist < 200) {
@@ -247,9 +289,10 @@ export default function ParticlesBackground() {
                             ctx.beginPath();
                             ctx.moveTo(particle.x, particle.y);
                             ctx.lineTo(other.x, other.y);
-                            ctx.strokeStyle = particle.color === other.color
-                                ? getColor(particle.color, 0.1 * (1 - dist2 / 100))
-                                : `rgba(125, 78, 95, ${0.1 * (1 - dist2 / 100)})`;
+                            ctx.strokeStyle = getColor(
+                                particle.color,
+                                0.1 * (1 - dist2 / 100),
+                            );
                             ctx.lineWidth = 0.5;
                             ctx.stroke();
                         }
@@ -291,6 +334,7 @@ export default function ParticlesBackground() {
             window.removeEventListener("mouseup", handleMouseUp);
             window.removeEventListener("click", handleClick);
             cancelAnimationFrame(animationId);
+            themeObserver.disconnect();
             unsubscribe();
         };
     }, [scrollProgress, handleClick]);
@@ -323,18 +367,20 @@ function FloatingElements() {
                 style={{ y: y1, rotate: rotate1 }}
                 whileHover={{ scale: 1.5 }}
             >
-                <div className="w-full h-full border-2 border-[#146478]/40 rotate-45" />
+                <div className="w-full h-full border-2 border-muted-foreground/40 rotate-45" />
             </motion.div>
 
             <motion.div
                 className="absolute top-[40%] right-[15%] w-6 h-6"
                 style={{ y: y2, rotate: rotate2 }}
             >
-                <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
+                <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-highlight">
                     <path
                         d="M12 2L14.5 9H22L16 14L18.5 21L12 16.5L5.5 21L8 14L2 9H9.5L12 2Z"
-                        fill="rgba(230, 57, 70, 0.5)"
-                        stroke="rgba(230, 57, 70, 0.8)"
+                        fill="currentColor"
+                        fillOpacity="0.5"
+                        stroke="currentColor"
+                        strokeOpacity="0.8"
                         strokeWidth="1"
                     />
                 </svg>
@@ -346,7 +392,7 @@ function FloatingElements() {
                 animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
                 transition={{ duration: 3, repeat: Infinity }}
             >
-                <div className="w-full h-full rounded-full bg-[#146478]/60" style={{ boxShadow: "0 0 20px rgba(20, 100, 120, 0.5)" }} />
+                <div className="w-full h-full rounded-full bg-current text-muted-foreground/60" style={{ boxShadow: "0 0 20px currentColor" }} />
             </motion.div>
 
             <motion.div
@@ -360,11 +406,13 @@ function FloatingElements() {
                 className="absolute top-[70%] right-[10%] w-5 h-5"
                 style={{ y: y2, rotate: rotate2 }}
             >
-                <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
+                <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-muted-foreground">
                     <path
                         d="M12 2L14.5 9H22L16 14L18.5 21L12 16.5L5.5 21L8 14L2 9H9.5L12 2Z"
-                        fill="rgba(20, 100, 120, 0.5)"
-                        stroke="rgba(20, 100, 120, 0.8)"
+                        fill="currentColor"
+                        fillOpacity="0.5"
+                        stroke="currentColor"
+                        strokeOpacity="0.8"
                         strokeWidth="1"
                     />
                 </svg>
@@ -385,18 +433,20 @@ function FloatingElements() {
                 animate={{ scale: [1, 2, 1], opacity: [0.3, 0.8, 0.3] }}
                 transition={{ duration: 4, repeat: Infinity }}
             >
-                <div className="w-full h-full rounded-full bg-[#146478]/70" />
+                <div className="w-full h-full rounded-full bg-muted-foreground/70" />
             </motion.div>
 
             <motion.div
                 className="absolute top-[15%] right-[30%] w-4 h-4"
                 style={{ y: y2, rotate: rotate1 }}
             >
-                <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
+                <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-highlight">
                     <path
                         d="M12 2L14.5 9H22L16 14L18.5 21L12 16.5L5.5 21L8 14L2 9H9.5L12 2Z"
-                        fill="rgba(230, 57, 70, 0.6)"
-                        stroke="rgba(230, 57, 70, 0.9)"
+                        fill="currentColor"
+                        fillOpacity="0.6"
+                        stroke="currentColor"
+                        strokeOpacity="0.9"
                         strokeWidth="1"
                     />
                 </svg>
@@ -406,7 +456,7 @@ function FloatingElements() {
                 className="absolute top-[25%] left-[40%] w-5 h-5"
                 style={{ y: y3, rotate: rotate2 }}
             >
-                <div className="w-full h-full border-2 border-[#146478]/50 rounded-full" />
+                <div className="w-full h-full border-2 border-muted-foreground/50 rounded-full" />
             </motion.div>
 
             <motion.div
@@ -415,7 +465,7 @@ function FloatingElements() {
                 animate={{ rotate: [0, -180, -360] }}
                 transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
             >
-                <div className="w-full h-full border border-[#146478]/40" />
+                <div className="w-full h-full border border-muted-foreground/40" />
             </motion.div>
 
             <motion.div
@@ -433,7 +483,7 @@ function FloatingElements() {
                 animate={{ scale: [1, 1.8, 1] }}
                 transition={{ duration: 4, repeat: Infinity }}
             >
-                <div className="w-full h-full rounded-full bg-[#146478]/60" style={{ boxShadow: "0 0 15px rgba(20, 100, 120, 0.6)" }} />
+                <div className="w-full h-full rounded-full bg-current text-muted-foreground/60" style={{ boxShadow: "0 0 15px currentColor" }} />
             </motion.div>
         </div>
     );
