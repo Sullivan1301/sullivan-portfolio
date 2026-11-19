@@ -11,7 +11,6 @@ import {
   WebSiteJsonLd,
 } from "@/components/JsonLd";
 import GoogleAnalyticsConsent from "@/components/GoogleAnalyticsConsent";
-import SmoothScroll from "@/components/ui/SmoothScroll";
 import { siteUrl } from "@/lib/site";
 
 // Optimized font loading with next/font - zero CLS
@@ -183,10 +182,8 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
-          <SmoothScroll>
-            {children}
-            <Analytics />
-          </SmoothScroll>
+          {children}
+          <Analytics />
         </ThemeProvider>
         {googleAnalyticsId ? (
           <GoogleAnalyticsConsent gaId={googleAnalyticsId} />
