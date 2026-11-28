@@ -3,31 +3,7 @@
 import { Quote } from "lucide-react";
 import { motion } from "framer-motion";
 import TextReveal from "@/components/ui/TextReveal";
-
-const testimonials = [
-	{
-			name: "L’homme imparfait",
-		role: "Client",
-		content: "Le service est efficace et à l’écoute des attentes du client",
-	},
-	{
-		name: "Longin",
-		role: "Entrepreneur",
-		content: "Le travail a été fluide, clair et adapté à nos besoins.",
-	},
-	{
-		name: "RunRobe",
-		role: "TPE/PME",
-		content:
-			"Notre présence en ligne a gagné en cohérence et en visibilité grâce à cet accompagnement.",
-	},
-	{
-		name: "Manitra",
-		role: "Étudiante",
-		content:
-				"L’efficacité du travail fourni est satisfaisante, avec une vraie attention aux détails et aux retours.",
-	},
-];
+import { testimonials } from "@/data/testimonials";
 
 export default function Testimonials() {
 	return (
