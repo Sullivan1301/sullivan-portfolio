@@ -45,11 +45,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: "Sullivan Joro",
   title: {
-    default: "Sullivan Joro Rakotoniaina — Accompagnateur Digital à Antananarivo",
+    default: "Sullivan Joro — Accompagnateur digital à Antananarivo",
     template: "%s | Sullivan Joro",
   },
   description:
-    "Stratégie digitale, social media, contenu et IA pour les PME. Basé à Antananarivo, missions à distance.",
+    "Sullivan Joro, accompagnateur digital à Antananarivo : stratégie digitale, social media, contenu et IA pour les PME. Missions sur place et à distance.",
   keywords: [
     "accompagnateur digital",
     "croissance digitale PME",
@@ -76,17 +76,17 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: siteUrl,
     siteName: "Sullivan Joro",
-    title: "Sullivan Joro Rakotoniaina — Accompagnateur Digital à Antananarivo",
+    title: "Sullivan Joro — Accompagnateur digital à Antananarivo",
     description:
-      "Stratégie digitale, social media, contenu et IA pour les PME, depuis Antananarivo et à distance.",
+      "Sullivan Joro accompagne les PME sur la stratégie digitale, le social media, le contenu et l’IA, depuis Antananarivo et à distance.",
   },
   twitter: {
     card: "summary_large_image",
     site: "@sullivan_joro",
     creator: "@sullivan_joro",
-    title: "Sullivan Joro Rakotoniaina — Accompagnateur Digital à Antananarivo",
+    title: "Sullivan Joro — Accompagnateur digital à Antananarivo",
     description:
-      "Stratégie digitale, social media, contenu et IA pour les PME. Antananarivo et à distance.",
+      "Sullivan Joro accompagne les PME sur la stratégie digitale, le social media, le contenu et l’IA. Antananarivo et à distance.",
   },
   robots: {
     index: true,
