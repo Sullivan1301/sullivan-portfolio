@@ -42,12 +42,12 @@ export default function Hero() {
                     <div className="relative z-10 grid items-center gap-10 md:grid-cols-[1.05fr_0.95fr] md:gap-12">
                         {/* Texte : a gauche sur desktop */}
                         <div className="flex flex-col items-center text-center md:items-start md:text-left">
-                            <p className="mb-6 inline-flex rounded-full border border-highlight/20 bg-highlight/10 px-4 py-2 text-sm font-semibold text-foreground">
-                                Accompagnateur Digital · Antananarivo
-                            </p>
-                            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl md:text-[3rem] lg:text-[3.5rem]">
-                                Comprendre, éclairer, guider, construire.
+                            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl md:text-[2.75rem] lg:text-[3.25rem]">
+                                Sullivan Joro, accompagnateur digital à Antananarivo
                             </h1>
+                            <p className="mt-6 text-2xl font-semibold leading-snug tracking-tight text-highlight sm:text-3xl">
+                                Comprendre, éclairer, guider, construire.
+                            </p>
                             <p className="mt-7 text-base font-medium leading-relaxed text-muted-foreground sm:text-lg">
                                 J’aide les personnes et les petites structures à avancer dans le digital avec les moyens, les connaissances et le réseau qu’elles ont déjà.
                             </p>
