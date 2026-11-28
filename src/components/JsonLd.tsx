@@ -1,4 +1,5 @@
 import type { FaqItem } from "@/data/faqs";
+import { testimonials } from "@/data/testimonials";
 import { seoLastModified, siteUrl } from "@/lib/site";
 
 function JsonLd({ schema }: { schema: Record<string, unknown> }) {
@@ -222,6 +223,17 @@ export function LocalBusinessJsonLd() {
           "Intelligence artificielle",
         ],
         sameAs: socialProfiles,
+        review: testimonials.map((testimonial, index) => ({
+          "@type": "Review",
+          "@id": `${siteUrl}/#review-${index + 1}`,
+          reviewBody: testimonial.content,
+          inLanguage: "fr-FR",
+          author: {
+            "@type": "Person",
+            name: testimonial.name,
+          },
+          itemReviewed: { "@id": `${siteUrl}/#business` },
+        })),
       }}
     />
   );
