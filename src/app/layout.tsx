@@ -18,7 +18,9 @@ const bitter = Bitter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans",
-  weight: ["400", "500", "600", "700", "800", "900"],
+  // Seules ces quatre graisses sont utilisees (font-medium/semibold/bold
+  // et le poids par defaut) : 800 et 900 etaient telechargees pour rien.
+  weight: ["400", "500", "600", "700"],
 });
 
 const firaCode = Fira_Code({

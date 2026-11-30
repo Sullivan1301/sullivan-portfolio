@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { Building2, CalendarDays, ExternalLink, FolderKanban, KanbanSquare } from "lucide-react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import TextReveal from "@/components/ui/TextReveal";
 
@@ -28,7 +29,7 @@ export default function Projects() {
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {projects.map((project, index) => (
                         <motion.article key={project.title} className="glass-card group flex h-full flex-col rounded-2xl p-6" initial={reduceMotion ? false : { opacity: 0, y: 18 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.35, delay: Math.min(index * 0.06, 0.3) }} whileHover={reduceMotion ? undefined : { y: -5 }}>
-                            {project.image ? <img src={project.image} alt={`Identite visuelle de ${project.title}`} className="mb-6 h-14 w-14 rounded-xl border border-highlight/20 bg-highlight/10 object-cover" /> : project.icon ? <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-highlight/10 text-highlight"><project.icon size={26} aria-hidden="true" /></div> : null}
+                            {project.image ? <Image src={project.image} alt={`Identité visuelle de ${project.title}`} width={56} height={56} sizes="56px" className="mb-6 h-14 w-14 rounded-xl border border-highlight/20 bg-highlight/10 object-cover" /> : project.icon ? <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-highlight/10 text-highlight"><project.icon size={26} aria-hidden="true" /></div> : null}
                             <h3 className="text-xl font-semibold transition-colors group-hover:text-highlight">{project.title}</h3>
                             <p className="mt-3 flex-1 leading-relaxed text-muted-foreground">{project.description}</p>
                             <div className="mt-5 flex flex-wrap gap-2">{project.technologies.map((tech) => <span key={tech} className="rounded-full border border-highlight/20 bg-highlight/10 px-3 py-1 text-xs font-medium text-highlight">{tech}</span>)}</div>
